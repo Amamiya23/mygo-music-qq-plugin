@@ -46,6 +46,12 @@ function albumOf(a = {}) {
   return { id: String(mid), name: a.name || a.title || a.albumname || a.album_name || a.albumName || "", imageUrl: a.albumPic || (mid ? `https://y.gtimg.cn/music/photo_new/T002R300x300M000${mid}.jpg` : ""), artists: (a.singer || a.singer_list || []).map(artistOf), released: a.publicTime || a.aDate || a.time_public || "" };
 }
 
+// Saved albums give the release date as Unix seconds at midnight in China; the app wants a string.
+function releaseDate(value) {
+  if (typeof value !== "number") return value || "";
+  return value ? new Date((value + 8 * 3600) * 1000).toISOString().slice(0, 10) : "";
+}
+
 function trackOf(raw) {
   const t = raw.musicData || raw.songInfo || raw.track_info || raw;
   const mid = t.mid || t.songmid || t.songMid || "";
@@ -702,7 +708,7 @@ export function createLibrary({ qqAuthRpc, qqReadSession, qqAuthCgi, cgi, trackO
       const singers = a.singers || a.singer;
       const artists = Array.isArray(singers) ? singers.map(x => ({ id: String(x.mid || x.singermid || ''), name: x.name || x.singername || '' })) : [];
       if (!artists.length && (a.singerName || a.singername || a.singer_name)) artists.push({ id: String(a.singermid || a.singerMid || a.singer_mid || ''), name: a.singerName || a.singername || a.singer_name });
-      return { id, name: a.albumname || a.album_name || a.albumName || a.name || a.title || '', imageUrl: a.picurl || a.picUrl || a.albumPicUrl || `https://y.gtimg.cn/music/photo_new/T002R300x300M000${id}.jpg`, artists, released: a.release_time || a.publishDate || a.pubtime || '' };
+      return { id, name: a.albumname || a.album_name || a.albumName || a.name || a.title || '', imageUrl: a.picurl || a.picUrl || a.albumPicUrl || `https://y.gtimg.cn/music/photo_new/T002R300x300M000${id}.jpg`, artists, released: releaseDate(a.release_time || a.publishDate || a.pubtime) };
     });
     return { albums, more: offset + albums.length < data.totalalbum };
   }
