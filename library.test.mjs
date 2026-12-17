@@ -181,10 +181,11 @@ test('saved albums use authenticated CGI, inclusive ranges and MID metadata', as
   const { lib } = setup(() => { throw new Error('unexpected'); }, signed, { qqAuthCgi: async (path, p, s) => {
     assert.equal(s, signed); assert.equal(path, '/fav/fcgi-bin/fcg_get_profile_order_asset.fcg');
     assert.deepEqual(p, { ct: 20, cid: 205360956, userid: '10001', reqtype: 2, sin: 20, ein: 39 });
-    return { code: 0, data: { totalalbum: 22, albumlist: [{ albummid: 'AlbumMID', albumname: 'Album', singername: 'Singer' }] } };
+    return { code: 0, data: { totalalbum: 22, albumlist: [{ albummid: 'AlbumMID', albumname: 'Album', singername: 'Singer', pubtime: 1256572800 }] } };
   } });
   const page = await lib.savedAlbums({ offset: 20 });
   assert.equal(page.more, true); assert.equal(page.albums[0].id, 'AlbumMID'); assert.equal(page.albums[0].artists[0].name, 'Singer');
+  assert.equal(page.albums[0].released, '2009-10-27');
 });
 
 test('album save and unsave use MID, avoid duplicates and verify writes', async () => {
